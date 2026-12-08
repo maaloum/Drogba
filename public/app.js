@@ -474,7 +474,7 @@ $('recordForm').onsubmit = safe(async event => {
   if (values.kind !== 'leave') delete values.weeks;
   if (values.kind === 'payment' && !(file && file.size) && current.role !== 'owner') throw Error('Payment proof required');
   if (file && file.size) {
-    if (file.size > 5e6) throw Error('File too large');
+    if (file.size > 3e6) throw Error('File too large');
     values.file = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);

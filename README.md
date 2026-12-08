@@ -1,6 +1,6 @@
 # Drogba Tracker
 
-Mobile-first Arabic single-contract app for tracking a vehicle lease. Node 22.13+ and built-in SQLite. All payment amounts are old ouguiya (MRO).
+Mobile-first Arabic single-contract app for tracking a vehicle lease. Local development uses Node 22.13+ and built-in SQLite; Vercel deployments use Neon Postgres. All payment amounts are old ouguiya (MRO).
 
 ## Contract schedule and advance credit
 
@@ -13,6 +13,12 @@ Approved break notices appear in the driver's in-app notification panel when a b
 ## Run locally
 
 Set distinct `OWNER_PASSWORD` and `DRIVER_PASSWORD` environment variables (at least 12 characters), then run `npm start`. Open http://localhost:3000. Use HTTPS in production.
+
+## Deploy on Vercel
+
+Connect this repository to Vercel and add a Neon Postgres database through Vercel's Storage/Integrations flow. Set `DATABASE_URL`, `OWNER_PASSWORD`, and `DRIVER_PASSWORD` in the Vercel project environment variables for Production. The two passwords must be distinct and at least 12 characters; never commit them. The API initializes its Postgres schema on first request. Use the owner account's demo-seed action only for demo data; the deployed database starts empty and local SQLite data is not uploaded.
+
+Vercel's request-size limit requires payment-proof uploads to be no larger than 3 MB. Back up the Neon database regularly and review the provider's plan limits before using it for real payment records.
 
 ## Deploy on Render
 

@@ -10,7 +10,7 @@ try{sqlite=require('node:sqlite')}catch(e){
 }
 if(sqlite){
 const {DatabaseSync}=sqlite;
-const root=__dirname;
+const root=path.resolve(__dirname,'..');
 const envFile=path.join(root,'.env');
 if(fs.existsSync(envFile))for(const line of fs.readFileSync(envFile,'utf8').split(/\r?\n/)){
   const m=line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
@@ -35,8 +35,8 @@ const dateOk=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.
 const server=http.createServer(async(req,res)=>{try{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');let u=new URL(req.url,'http://localhost'),p=u.pathname;let token=(req.headers.cookie||'').match(/(?:^|; )sid=([a-f0-9]+)/)?.[1],session=sessions.get(token);if(session&&session.until<=Date.now()){sessions.delete(token);session=null}let role=session?session.role:null;
 if(p==='/favicon.ico'){res.writeHead(204);return res.end()}
 if(p==='/api/health'&&req.method==='GET')return send(res,200,{ok:true});
-if(p==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,'index.html')));return}
-if(p==='/app.js'&&req.method==='GET'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,'app.js')));return}
+if(p==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,'public','index.html')));return}
+if(p==='/app.js'&&req.method==='GET'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,'public','app.js')));return}
 if(p==='/api/login'&&req.method==='POST'){let ip=req.socket.remoteAddress, a=attempts.get(ip)||{n:0,until:Date.now()+600000};if(a.until<Date.now())a={n:0,until:Date.now()+600000};if(a.n>=15)return send(res,429,{error:'Try later'});let b=await body(req);if(!b||typeof b!=='object'||!Object.hasOwn(passwords,b.role)||typeof b.password!=='string'||!crypto.timingSafeEqual(crypto.createHash('sha256').update(b.password).digest(),crypto.createHash('sha256').update(passwords[b.role]).digest())){a.n++;attempts.set(ip,a);return send(res,401,{error:'Invalid login'})}attempts.delete(ip);token=crypto.randomBytes(32).toString('hex');sessions.set(token,{role:b.role,until:Date.now()+86400000});res.setHeader('Set-Cookie',`sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400${process.env.RENDER?'; Secure':''}`);return send(res,200,{ok:true})}
 if(!role)return send(res,401,{error:'Login required'});
 if(p==='/api/logout'&&req.method==='POST'){sessions.delete(token);res.setHeader('Set-Cookie','sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return send(res,200,{ok:true})}
