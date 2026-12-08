@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: drogba-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: DRIVER_PASSWORD
+        generateValue: true
+      - key: DATA_DIR
+        value: /tmp/drogba-data
